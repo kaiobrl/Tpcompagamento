@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block page %}acompanhar{% endblock %}
+{% block title %}Acompanhar pedido — Tapiocaria Expresso{% endblock %}
+{% block description %}Veja em tempo real o status do seu pedido na Tapiocaria Expresso.{% endblock %}
+{% block wa_mode %}order{% endblock %}
+
+{% block header %}
+<header class="simple-header">
+  <div class="container simple-header__inner">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="44" height="44">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+    <a class="back-link" href="{{ url_for('index') }}#cardapio">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Voltar ao cardápio
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main id="conteudo" class="track-page" data-track-page
+      data-order-id="{{ order.public_id if order else '' }}"
+      data-status="{{ order.status if order else '' }}"
+      data-status-url="{{ order_js.status_url if order_js else '' }}">
+  <div class="container">
+
+    {% if not order %}
+    <div class="status-card card">
+      <div class="status-emoji status-emoji--muted" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </div>
+      <h1>Pedido não encontrado</h1>
+      <p class="status-text">O código informado não existe ou o link está incompleto. Confira o endereço ou fale com a loja pelo WhatsApp.</p>
+      <div class="status-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('index') }}#cardapio">Ir para o cardápio</a>
+        <a class="btn btn-outline btn-lg" href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+
+    {% else %}
+    {% set headlines = {
+      'PENDENTE': 'falta só confirmar o pagamento.',
+      'PAGO': 'recebemos seu pedido!',
+      'PREPARANDO': 'sua tapioca está sendo preparada.',
+      'SAIU_ENTREGA': 'seu pedido saiu para entrega!',
+      'ENTREGUE': 'pedido entregue. Bom apetite!',
+      'CANCELADO': 'este pedido foi cancelado.'
+    } %}
+    {% set headline = headlines.get(order.status, 'acompanhe seu pedido.') %}
+    {% if order.status == 'SAIU_ENTREGA' and order.neighborhood == pickup_key %}
+      {% set headline = 'seu pedido está pronto para retirada!' %}
+    {% endif %}
+
+    <div class="track-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Pedido {{ order.public_id }} • {{ order.created_at|dtbr }}</p>
+        <h1>Olá, {{ first_name }}! {{ headline }}</h1>
+        <p class="track-sub">Aqui você acompanha cada etapa do seu pedido. A página se atualiza sozinha sempre que o status muda.</p>
+      </div>
+      <span class="badge badge--{{ status_badges.get(order.status, 'info') }} badge--lg">{{ status_labels.get(order.status, order.status) }}</span>
+    </div>
+
+    {% if order.status == 'PENDENTE' %}
+    <div class="alert alert--warning track-alert" role="status">
+      <strong>Aguardando a confirmação do pagamento.</strong>
+      Se você ainda não pagou, volte para a
+      <a href="{{ url_for('sucesso', pedido=order.public_id) }}">página do pagamento</a>.
+      Se já pagou o Pix, a confirmação chega em alguns segundos.
+    </div>
+    {% elif order.status == 'CANCELADO' %}
+    <div class="alert alert--danger track-alert" role="status">
+      <strong>Este pedido foi cancelado.</strong>
+      Se você já havia pago, fale com a loja pelo WhatsApp para combinarmos o reembolso.
+    </div>
+    {% endif %}
+
+    <div class="track-grid">
+      <!-- Linha do tempo -->
+      <section class="track-timeline card" aria-labelledby="titulo-status">
+        <h2 id="titulo-status">Status do pedido</h2>
+
+        <ol class="timeline">
+          {% for step in steps %}
+          <li class="timeline-step is-{{ step.state }}{% if step.is_current %} is-current{% endif %}">
+            <span class="timeline-dot" aria-hidden="true">
+              {% if step.state == 'done' %}
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+              {% else %}
+              {{ loop.index }}
+              {% endif %}
+            </span>
+            <div class="timeline-content">
+              <strong>{{ step.label }}</strong>
+              <p>{{ step.desc }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+
+        {% if order.status in ('PAGO', 'PREPARANDO', 'SAIU_ENTREGA') %}
+        <div class="track-eta">
+          <span class="track-eta__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+          </span>
+          <p>
+            {% if order.neighborhood == pickup_key %}
+              <strong>Retirada estimada:</strong> 20 a 30 minutos após a confirmação do pagamento.
+            {% else %}
+              <strong>Entrega estimada:</strong> 30 a 45 minutos após a confirmação do pagamento.
+            {% endif %}
+          </p>
+        </div>
+        {% endif %}
+
+        <p class="track-live" data-track-live><span class="live-dot" aria-hidden="true"></span> Esta página atualiza automaticamente. Pode deixar aberta.</p>
+      </section>
+
+      <!-- Resumo -->
+      <aside class="track-summary card" aria-label="Resumo do pedido">
+        <h2>Seu pedido</h2>
+
+        <ul class="summary-items">
+          {% for it in items %}
+          <li class="summary-item">
+            <span class="summary-item__qty">{{ it.quantity }}x</span>
+            <span class="summary-item__name">{{ it.name }}</span>
+            <strong>{{ it.line_total|brl }}</strong>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <div class="summary-totals">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <strong>{{ order.subtotal|brl }}</strong>
+          </div>
+          <div class="summary-line">
+            <span>Taxa de entrega</span>
+            <strong>{{ 'Grátis' if order.delivery_fee == 0 else order.delivery_fee|brl }}</strong>
+          </div>
+          <div class="summary-line summary-line--total">
+            <span>Total</span>
+            <strong>{{ order.total|brl }}</strong>
+          </div>
+        </div>
+
+        <div class="track-info">
+          <p>
+            <span>Pagamento</span>
+            <strong>{{ 'Pix (Mercado Pago)' if order.payment_method == 'pix' else 'Cartão (Stripe)' }}</strong>
+          </p>
+          <p>
+            <span>{{ 'Retirada' if order.neighborhood == pickup_key else 'Entrega' }}</span>
+            <strong>{{ order.address }}</strong>
+          </p>
+          <p>
+            <span>Contato</span>
+            <strong>{{ first_name }} • {{ order.phone|phonebr }}</strong>
+          </p>
+        </div>
+
+        <a class="btn btn-outline btn-block" href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener" data-wa-link data-wa-mode="order">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          Falar com a loja sobre este pedido
+        </a>
+      </aside>
+    </div>
+    {% endif %}
+
+  </div>
+</main>
+{% endblock %}

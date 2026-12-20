@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% block page %}home{% endblock %}
+{% block title %}Tapiocaria Expresso — Tapiocas feitas na hora com entrega{% endblock %}
+{% block description %}Tapiocas salgadas e doces feitas na hora, com entrega em 30–45 minutos. Peça pelo site e pague com Pix ou cartão.{% endblock %}
+
+{% block header %}
+<header class="site-header" id="topo">
+  <div class="container header-inner">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="46" height="46">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="#cardapio">Cardápio</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#loja">A loja</a>
+    </nav>
+
+    <button class="cart-button" type="button" data-open-cart aria-label="Abrir carrinho de compras">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 7h12l1.2 12.2a1.5 1.5 0 0 1-1.5 1.8h-11.4a1.5 1.5 0 0 1-1.5-1.8L6 7Z"/>
+        <path d="M9 7V5.5a3 3 0 0 1 6 0V7"/>
+      </svg>
+      <span class="cart-button__label">Carrinho</span>
+      <span class="cart-count" data-cart-count>0</span>
+    </button>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main id="conteudo">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Tapioca feita na hora • entrega em toda a região</p>
+        <h1>Tapioca quentinha, <em>sabor de casa</em> na sua porta.</h1>
+        <p class="hero-lead">Massa fininha, recheios generosos e ingredientes fresquinhos. Escolha a sua no cardápio, monte o carrinho e pague com Pix ou cartão em poucos toques.</p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#cardapio">
+            Ver cardápio
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-outline btn-lg" href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener" data-wa-link data-wa-mode="cart">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            Pedir no WhatsApp
+          </a>
+        </div>
+
+        <ul class="hero-perks" aria-label="Informações de entrega e pagamento">
+          <li><strong>30–45 min</strong><span>tempo de entrega</span></li>
+          <li><strong>R$ 5,00</strong><span>entrega a partir de</span></li>
+          <li><strong>Pix ou cartão</strong><span>pagamento seguro</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-mosaic">
+          <figure class="hero-tile hero-tile--main">
+            <img src="{{ url_for('static', filename='img/chocolate-morango.jpg') }}" alt="Tapioca doce de chocolate com morango em um prato branco" width="800" height="600" fetchpriority="high">
+          </figure>
+          <figure class="hero-tile hero-tile--top">
+            <img src="{{ url_for('static', filename='img/carne-de-sol.jpg') }}" alt="Tapioca de carne de sol recheada, servida quentinha" width="800" height="600">
+          </figure>
+          <figure class="hero-tile hero-tile--bottom">
+            <img src="{{ url_for('static', filename='img/suco-laranja.jpg') }}" alt="Copo de suco de laranja gelado com laranjas sobre a mesa" width="800" height="600">
+          </figure>
+        </div>
+
+        <div class="hero-badge hero-badge--top">
+          <span class="hero-badge__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c3.6 0 6-2.4 6-5.8 0-2.6-1.4-4.7-3.5-6.4.1 1.5-.5 2.5-1.5 2.9C12.9 9.4 11.7 6.8 9.8 4.5c-.3 3.4-3.8 5.6-3.8 10.7C6 18.6 8.4 21 12 21Z"/></svg>
+          </span>
+          <div><strong>Feita na chapa</strong><small>na hora do seu pedido</small></div>
+        </div>
+        <div class="hero-badge hero-badge--bottom">
+          <span class="hero-badge__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17.5" r="2.2"/><circle cx="18" cy="17.5" r="2.2"/><path d="M8.2 17.5h7.6M14 5h2.5l1.5 12.5"/><path d="M6 15.3V8h4.5l3 9.5"/></svg>
+          </span>
+          <div><strong>Entrega em 30–45 min</strong><small>quentinha até você</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIFERENCIAIS ===================== -->
+  <section class="features" aria-label="Por que pedir na Tapiocaria Expresso">
+    <div class="container features-grid">
+      <article class="feature">
+        <span class="feature__icon feature__icon--green" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 15-9 0 11-4 15-9 15Z"/><path d="M4 21c3-6 7-9 12-11"/></svg>
+        </span>
+        <div>
+          <h3>Massa fininha e fresca</h3>
+          <p>Goma de mandioca peneirada todos os dias e espalhada bem fininha na chapa.</p>
+        </div>
+      </article>
+      <article class="feature">
+        <span class="feature__icon feature__icon--orange" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.7 7-7 0-3.2-1.7-5.8-4.3-7.8.3 1.9-.4 3.2-1.7 3.8C13.4 8 11.7 4.8 9.2 2c-.4 4.2-4.2 6.9-4.2 13 0 4.3 3 7 7 7Z"/><path d="M12 22c-2 0-3.5-1.4-3.5-3.4 0-1.7 1.2-2.8 3.5-4.6 2.3 1.8 3.5 2.9 3.5 4.6 0 2-1.5 3.4-3.5 3.4Z"/></svg>
+        </span>
+        <div>
+          <h3>Feita na hora</h3>
+          <p>Nada de tapioca pronta esperando. A sua só começa depois do pedido confirmado.</p>
+        </div>
+      </article>
+      <article class="feature">
+        <span class="feature__icon feature__icon--brown" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>
+        </span>
+        <div>
+          <h3>Pague como quiser</h3>
+          <p>Pix com aprovação imediata pelo Mercado Pago ou cartão de crédito pela Stripe.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===================== CARDÁPIO ===================== -->
+  <section class="section menu-section" id="cardapio">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Nosso cardápio</p>
+          <h2>Escolha a sua tapioca</h2>
+        </div>
+        <p class="section-sub">Receitas caseiras, recheios caprichados e aquele cafezinho ou suco gelado para acompanhar. Toque em “Adicionar” e monte o seu pedido.</p>
+      </div>
+
+      <div class="category-filter" role="tablist" aria-label="Filtrar cardápio por categoria">
+        <button class="chip is-active" type="button" role="tab" aria-selected="true" data-filter="todos">Todos</button>
+        {% for section in sections %}
+        <button class="chip" type="button" role="tab" aria-selected="false" data-filter="{{ section.category }}">{{ section.category }} <span class="chip__count">{{ section.products|length }}</span></button>
+        {% endfor %}
+      </div>
+
+      {% for section in sections %}
+      <div class="menu-group" data-group="{{ section.category }}">
+        <div class="menu-group__head">
+          <h3>{{ section.category }}</h3>
+          <span class="menu-group__rule" aria-hidden="true"></span>
+          <span class="menu-group__count">{{ section.products|length }} {{ 'opção' if section.products|length == 1 else 'opções' }}</span>
+        </div>
+
+        <div class="product-grid">
+          {% for p in section.products %}
+          <article class="product-card" data-product-card="{{ p.id }}" data-category="{{ p.category }}">
+            <div class="product-media">
+              <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}" width="800" height="600" loading="lazy">
+              {% if p.tag %}<span class="tag">{{ p.tag }}</span>{% endif %}
+            </div>
+            <div class="product-body">
+              <h4 class="product-name">{{ p.name }}</h4>
+              <p class="product-desc">{{ p.description }}</p>
+              <div class="product-foot">
+                <span class="price">{{ p.price|brl }}</span>
+                <div class="product-actions" data-card-actions="{{ p.id }}">
+                  <button class="btn btn-add" type="button" data-add="{{ p.id }}" aria-label="Adicionar {{ p.name }} ao carrinho">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    Adicionar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="menu-note">
+        <span class="menu-note__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13c0-5 4-9 15-9 0 11-4 15-9 15Z"/><path d="M4 21c3-6 7-9 12-11"/></svg>
+        </span>
+        <p>
+          Tem alguma restrição alimentar ou quer tirar um ingrediente? Chame a gente no
+          <a href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener" data-wa-link data-wa-mode="cart">WhatsApp</a>
+          antes de finalizar o pedido.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COMO FUNCIONA ===================== -->
+  <section class="section how-section" id="como-funciona">
+    <div class="container how-grid">
+      <div class="how-copy">
+        <p class="eyebrow eyebrow--light">Simples do começo ao fim</p>
+        <h2>Do pedido à primeira mordida, é rapidinho.</h2>
+        <p>Você monta o carrinho, informa o endereço e escolhe como pagar. A confirmação é automática e você acompanha cada etapa do preparo pela própria página do pedido.</p>
+        <a class="btn btn-cream btn-lg" href="#cardapio">Quero pedir agora</a>
+      </div>
+
+      <ol class="how-steps">
+        <li class="how-step">
+          <span class="how-step__num">1</span>
+          <div>
+            <h3>Monte seu pedido</h3>
+            <p>Escolha suas tapiocas e bebidas favoritas e adicione ao carrinho. Pode ajustar a quantidade sem medo.</p>
+          </div>
+        </li>
+        <li class="how-step">
+          <span class="how-step__num">2</span>
+          <div>
+            <h3>Pague com Pix ou cartão</h3>
+            <p>No Pix, é só escanear o QR Code ou copiar o código. No cartão, você paga na página segura da Stripe.</p>
+          </div>
+        </li>
+        <li class="how-step">
+          <span class="how-step__num">3</span>
+          <div>
+            <h3>Acompanhe até a entrega</h3>
+            <p>Assim que o pagamento é confirmado, sua tapioca vai para a chapa. Acompanhe: recebido, preparando, saiu para entrega!</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===================== A LOJA ===================== -->
+  <section class="section store-section" id="loja">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">A loja</p>
+          <h2>Onde a gente te espera</h2>
+        </div>
+        <p class="section-sub">Retire no balcão sem pagar entrega ou peça para receber em casa. Confira abaixo as taxas por bairro.</p>
+      </div>
+
+      <div class="store-grid">
+        <article class="store-card">
+          <div class="store-photo">
+            <img src="{{ url_for('static', filename='img/queijo-geleia.jpg') }}" alt="Tapiocas de queijo coalho com geleia de morango servidas em prato floral" width="800" height="600" loading="lazy">
+          </div>
+          <div class="store-card__body">
+            <h3>Um cantinho aconchegante no Centro</h3>
+            <p>Feito com goma fresca, queijo coalho que puxa e recheios generosos. Aqui você é recebido como em casa — e sai com vontade de voltar.</p>
+            <ul class="store-facts">
+              <li>
+                <span class="store-facts__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5.2-8 12-8 12s-8-6.8-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div><strong>Endereço</strong><span>{{ store.address }}</span></div>
+              </li>
+              <li>
+                <span class="store-facts__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+                </span>
+                <div><strong>Horário de funcionamento</strong><span>{{ store.hours }}</span></div>
+              </li>
+              <li>
+                <span class="store-facts__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+                </span>
+                <div><strong>WhatsApp</strong><span>+55 {{ store.whatsapp[2:]|phonebr }}</span></div>
+              </li>
+            </ul>
+            <a class="btn btn-primary" href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener" data-wa-link data-wa-mode="cart">Chamar no WhatsApp</a>
+          </div>
+        </article>
+
+        <aside class="delivery-card" aria-label="Taxas de entrega por bairro">
+          <div class="delivery-card__head">
+            <span class="delivery-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+            </span>
+            <div>
+              <h3>Taxas de entrega</h3>
+              <p>Por bairro, direto no checkout.</p>
+            </div>
+          </div>
+
+          <ul class="fee-list">
+            {% for bairro, taxa in delivery_fees.items() %}
+            <li>
+              <span>{{ bairro }}</span>
+              <strong>{{ 'Grátis' if taxa == 0 else taxa|brl }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+
+          <div class="delivery-card__note">
+            <p><strong>Entrega estimada:</strong> 30 a 45 minutos após a confirmação do pagamento.</p>
+            <p><strong>Pagamentos:</strong> Pix via Mercado Pago (aprovação imediata) ou cartão de crédito via Stripe.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CARRINHO (DRAWER) ===================== -->
+  <div class="drawer-overlay" data-close-cart hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrinho de compras" aria-hidden="true">
+    <header class="drawer-head">
+      <div>
+        <h2>Seu carrinho</h2>
+        <p data-cart-headline>0 itens</p>
+      </div>
+      <button class="icon-btn" type="button" data-close-cart aria-label="Fechar carrinho">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="drawer-body">
+      <div class="cart-empty" data-cart-empty>
+        <span class="cart-empty__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9Z"/><path d="M8 9 10 4M16 9l-2-5"/><path d="M9.5 13v3.5M14.5 13v3.5"/></svg>
+        </span>
+        <h3>Seu carrinho está vazio</h3>
+        <p>Que tal começar por uma tapioca de carne de sol bem quentinha?</p>
+        <button class="btn btn-primary" type="button" data-close-cart data-scroll-menu>Ver cardápio</button>
+      </div>
+      <ul class="cart-list" data-cart-list></ul>
+    </div>
+
+    <footer class="drawer-foot" data-cart-foot hidden>
+      <div class="cart-line">
+        <span>Subtotal</span>
+        <strong data-cart-subtotal>R$ 0,00</strong>
+      </div>
+      <p class="cart-hint">A taxa de entrega é calculada no checkout, de acordo com o seu bairro.</p>
+      <a class="btn btn-primary btn-lg btn-block" href="{{ url_for('checkout') }}" data-go-checkout>
+        Ir para o checkout
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </a>
+      <button class="link-btn" type="button" data-close-cart>Continuar escolhendo</button>
+    </footer>
+  </aside>
+
+  <!-- Barra fixa de carrinho no celular -->
+  <button class="mobile-cart-bar" type="button" data-open-cart data-mobile-bar hidden>
+    <span class="mobile-cart-bar__info">
+      <span class="mobile-cart-bar__count" data-bar-count>0 itens</span>
+      <strong data-bar-total>R$ 0,00</strong>
+    </span>
+    <span class="mobile-cart-bar__cta">Ver carrinho</span>
+  </button>
+
+</main>
+{% endblock %}

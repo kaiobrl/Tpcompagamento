@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block page %}sucesso{% endblock %}
+{% block title %}{% if order and order.status not in ('PENDENTE', 'CANCELADO') %}Pedido confirmado{% else %}Confirmando pagamento{% endif %} — Tapiocaria Expresso{% endblock %}
+{% block description %}Acompanhe a confirmação do pagamento e o status do seu pedido na Tapiocaria Expresso.{% endblock %}
+{% block wa_mode %}order{% endblock %}
+
+{% block header %}
+<header class="simple-header">
+  <div class="container simple-header__inner">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="44" height="44">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+    <a class="back-link" href="{{ url_for('index') }}#cardapio">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Voltar ao cardápio
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main id="conteudo" class="status-page" data-success-page>
+  <div class="container container--narrow">
+
+    {% if not order %}
+    <div class="status-card card">
+      <div class="status-emoji status-emoji--muted" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      </div>
+      <h1>Pedido não encontrado</h1>
+      <p class="status-text">Confira se o link está completo ou fale com a loja pelo WhatsApp. Se você acabou de pagar, aguarde alguns instantes e atualize a página.</p>
+      <div class="status-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('index') }}#cardapio">Ir para o cardápio</a>
+        <a class="btn btn-outline btn-lg" href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+
+    {% elif order.status == 'PENDENTE' %}
+    <div class="status-card card" data-success-pending data-order-id="{{ order.public_id }}"
+         data-status-url="{{ url_for('api_order_status', public_id=order.public_id) }}">
+      <div class="status-emoji status-emoji--wait" aria-hidden="true"><span class="spinner spinner--lg"></span></div>
+      <p class="eyebrow">Pedido {{ order.public_id }}</p>
+      <h1>Estamos confirmando seu pagamento…</h1>
+      <p class="status-text">Assim que o Mercado Pago ou a Stripe confirmar, esta página atualiza sozinha e mostra o seu pedido. Não feche esta janela.</p>
+      <div class="alert alert--info">Já pagou? A confirmação costuma levar só alguns segundos. Se demorar, toque em “Verificar agora”.</div>
+      <div class="status-actions">
+        <button class="btn btn-primary btn-lg" type="button" data-recheck>Verificar agora</button>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('acompanhar', public_id=order.public_id) }}">Acompanhar pedido</a>
+      </div>
+      <p class="status-meta">Pagamento via {{ 'Pix' if order.payment_method == 'pix' else 'cartão de crédito' }} • Total {{ order.total|brl }}</p>
+    </div>
+
+    {% elif order.status == 'CANCELADO' %}
+    <div class="status-card card">
+      <div class="status-emoji status-emoji--muted" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"/><path d="M9 9.5h.01M15 9.5h.01"/></svg>
+      </div>
+      <p class="eyebrow">Pedido {{ order.public_id }}</p>
+      <h1>Este pedido foi cancelado</h1>
+      <p class="status-text">Se você já havia pago, fale com a gente pelo WhatsApp que resolvemos o reembolso ou refazemos seu pedido com carinho.</p>
+      <div class="status-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('index') }}#cardapio">Fazer novo pedido</a>
+        <a class="btn btn-outline btn-lg" href="https://wa.me/{{ store.whatsapp }}?text={{ ('Olá! Meu pedido ' ~ order.public_id ~ ' foi cancelado e eu gostaria de ajuda.')|urlencode }}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="status-card card status-card--success">
+      <div class="success-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+      </div>
+      <p class="eyebrow">Pedido {{ order.public_id }}</p>
+      <h1>Pedido confirmado!</h1>
+      <p class="status-text">Recebemos o seu pagamento via {{ 'Pix' if order.payment_method == 'pix' else 'cartão de crédito' }}. Sua tapioca já entrou na fila e vai ser feita na hora.</p>
+
+      <div class="success-summary">
+        <div>
+          <span>Total pago</span>
+          <strong>{{ order.total|brl }}</strong>
+        </div>
+        <div>
+          <span>Previsão</span>
+          <strong>{{ 'Retirada em 20–30 min' if order.neighborhood == pickup_key else 'Entrega em 30–45 min' }}</strong>
+        </div>
+        <div>
+          <span>Pagamento</span>
+          <strong>{{ 'Pix' if order.payment_method == 'pix' else 'Cartão de crédito' }}</strong>
+        </div>
+      </div>
+
+      <div class="status-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('acompanhar', public_id=order.public_id) }}">Acompanhar meu pedido</a>
+        <a class="btn btn-outline btn-lg" href="{{ url_for('index') }}#cardapio">Pedir mais</a>
+      </div>
+      <p class="status-meta">
+        Pagamento confirmado via {{ 'Mercado Pago' if order.payment_method == 'pix' else 'Stripe' }}{% if order.paid_at %} em {{ order.paid_at|dtbr }}{% endif %}.
+      </p>
+    </div>
+    {% endif %}
+
+  </div>
+</main>
+{% endblock %}

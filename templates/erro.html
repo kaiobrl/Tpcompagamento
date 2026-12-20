@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block page %}erro{% endblock %}
+{% block title %}{{ code }} — {{ title }} | Tapiocaria Expresso{% endblock %}
+
+{% block header %}
+<header class="simple-header">
+  <div class="container simple-header__inner">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="44" height="44">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+    <a class="back-link" href="{{ url_for('index') }}">Voltar ao início</a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main id="conteudo" class="status-page">
+  <div class="container container--narrow">
+    <div class="status-card card">
+      <p class="error-code" aria-hidden="true">{{ code }}</p>
+      <h1>{{ title }}</h1>
+      <p class="status-text">{{ message }}</p>
+      <div class="status-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('index') }}">Ir para o cardápio</a>
+        <a class="btn btn-outline btn-lg" href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

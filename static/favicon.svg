@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tapiocaria Expresso">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF9A4D"/>
+      <stop offset="1" stop-color="#E4520A"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#bg)"/>
+  <path d="M11 41c0-12 9.4-21 21-21s21 9 21 21c0 3.3-2.2 5.5-5.5 5.5h-31C13.2 46.5 11 44.3 11 41Z" fill="#FFF3E0"/>
+  <path d="M14 40.5c9-6.6 27-6.6 36 0" fill="none" stroke="#C95A1B" stroke-width="2.6" stroke-linecap="round" opacity=".45"/>
+  <circle cx="27" cy="34" r="2.2" fill="#C95A1B" opacity=".55"/>
+  <circle cx="35.5" cy="30" r="1.7" fill="#C95A1B" opacity=".55"/>
+  <circle cx="40.5" cy="36" r="1.5" fill="#C95A1B" opacity=".55"/>
+</svg>

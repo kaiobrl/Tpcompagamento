@@ -1,0 +1,35 @@
+# Blueprint de deploy para o Render (https://render.com/docs/blueprint-spec)
+# Crie o serviço em Render > New > Blueprint e aponte para este repositório.
+services:
+  - type: web
+    name: tapiocaria-expresso
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STORE_WHATSAPP
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      # Em plano pago, adicione um disco persistente em /var/data
+      # e descomente as duas linhas abaixo (sem disco, o SQLite é
+      # apagado a cada novo deploy no Render).
+      # - key: DATABASE_PATH
+      #   value: /var/data/tapiocaria.db

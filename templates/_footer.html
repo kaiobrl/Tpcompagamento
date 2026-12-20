@@ -1,0 +1,48 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand brand--light" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+        <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="44" height="44">
+        <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+      </a>
+      <p>Tapiocas feitas na hora, com ingredientes fresquinhos e aquele sabor de comida de casa. Peça pelo site e receba quentinho.</p>
+      <div class="footer-pay" aria-label="Formas de pagamento aceitas">
+        <span class="pay-pill">Pix</span>
+        <span class="pay-pill">Visa</span>
+        <span class="pay-pill">Mastercard</span>
+        <span class="pay-pill">Elo</span>
+        <span class="pay-pill">Stripe</span>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h3>Navegue</h3>
+      <ul>
+        <li><a href="{{ url_for('index') }}#cardapio">Cardápio</a></li>
+        <li><a href="{{ url_for('index') }}#como-funciona">Como funciona</a></li>
+        <li><a href="{{ url_for('checkout') }}">Finalizar pedido</a></li>
+        <li><a href="{{ url_for('admin') }}">Área da loja</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>Contato e horários</h3>
+      <ul class="footer-contact">
+        <li>{{ store.address }}</li>
+        <li>{{ store.hours }}</li>
+        <li>
+          <a href="https://wa.me/{{ store.whatsapp }}" target="_blank" rel="noopener">
+            WhatsApp: +55 {{ store.whatsapp[2:]|phonebr }}
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  {% include "_credits.html" %}
+
+  <div class="container footer-bottom">
+    <p>© {{ current_year }} Tapiocaria Expresso. Feito com carinho e tapioca quentinha.</p>
+    <p>Pagamentos processados com segurança por Mercado Pago e Stripe.</p>
+  </div>
+</footer>

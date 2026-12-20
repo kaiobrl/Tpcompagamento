@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block page %}admin{% endblock %}
+{% block title %}Painel da loja — Tapiocaria Expresso{% endblock %}
+{% block description %}Painel administrativo da Tapiocaria Expresso.{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block header %}{% endblock %}
+{% block flashes %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+{% if not logged_in %}
+<!-- ===================== LOGIN ===================== -->
+<div class="admin-login">
+  <div class="admin-login__glow admin-login__glow--1" aria-hidden="true"></div>
+  <div class="admin-login__glow admin-login__glow--2" aria-hidden="true"></div>
+
+  <div class="admin-login__inner">
+    <a class="brand brand--light admin-login__brand" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="46" height="46">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+
+    <form class="admin-login__card card" method="post" action="{{ url_for('admin_login') }}">
+      <span class="admin-login__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><path d="M12 14.4v2.2"/></svg>
+      </span>
+      <p class="eyebrow">Área restrita</p>
+      <h1>Painel da loja</h1>
+      <p class="admin-login__text">Entre com a senha de administrador para acompanhar os pedidos pagos e atualizar o status de cada um.</p>
+
+      {% if not admin_configured %}
+      <div class="alert alert--warning" role="alert">
+        A variável <code>ADMIN_PASSWORD</code> não está configurada no servidor. Defina-a no <code>.env</code> (ou nas variáveis de ambiente do Render) e reinicie a aplicação para liberar o acesso.
+      </div>
+      {% endif %}
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert alert--{{ category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="password">Senha do administrador</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Digite sua senha" required {% if not admin_configured %}disabled{% endif %} autofocus>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" {% if not admin_configured %}disabled{% endif %}>Entrar no painel</button>
+      <a class="back-link admin-login__back" href="{{ url_for('index') }}">← Voltar para a loja</a>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<!-- ===================== DASHBOARD ===================== -->
+<header class="admin-header">
+  <div class="container admin-header__inner">
+    <a class="brand brand--light" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="42" height="42">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+    <div class="admin-header__actions">
+      <a class="btn btn-sm btn-ghost-light" href="{{ url_for('index') }}" target="_blank" rel="noopener">Ver loja ↗</a>
+      <form method="post" action="{{ url_for('admin_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-light" type="submit">Sair</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo" class="admin-main">
+  <div class="container">
+
+    <div class="admin-title">
+      <div>
+        <p class="eyebrow">Painel administrativo</p>
+        <h1>Pedidos da loja</h1>
+        <p class="admin-title__sub">Os pedidos aparecem aqui assim que criados. O status “Pagamento confirmado” só é aplicado automaticamente pelo webhook do Mercado Pago ou da Stripe.</p>
+      </div>
+      <a class="btn btn-outline btn-sm admin-refresh" href="{{ url_for('admin', filtro=filtro) }}">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
+        Atualizar
+      </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-stack flash-stack--admin" role="status">
+        {% for category, message in messages %}
+        <div class="alert alert--{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="admin-stats" aria-label="Resumo do dia">
+      <article class="stat-card stat-card--revenue">
+        <span class="stat-card__label">Faturamento hoje</span>
+        <strong class="stat-card__value">{{ stats.revenue_today|brl }}</strong>
+        <small>{{ stats.paid_today }} {{ 'pedido pago' if stats.paid_today == 1 else 'pedidos pagos' }} hoje (horário de São Paulo)</small>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__label">Em andamento</span>
+        <strong class="stat-card__value">{{ stats.in_progress }}</strong>
+        <small>pagos, preparando ou em rota de entrega</small>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__label">Aguardando pagamento</span>
+        <strong class="stat-card__value">{{ stats.pending }}</strong>
+        <small>{{ 'pedido pendente' if stats.pending == 1 else 'pedidos pendentes' }} de confirmação</small>
+      </article>
+    </section>
+
+    {% set tabs = [('pagos', 'Pagos e em andamento'), ('pendentes', 'Aguardando pagamento'), ('cancelados', 'Cancelados'), ('todos', 'Todos')] %}
+    <nav class="admin-tabs" aria-label="Filtrar pedidos">
+      {% for key, label in tabs %}
+      <a class="admin-tab{{ ' is-active' if filtro == key }}" href="{{ url_for('admin', filtro=key) }}"{% if filtro == key %} aria-current="page"{% endif %}>
+        {{ label }} <span>{{ counts[key] }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    {% if not orders %}
+    <div class="admin-empty card">
+      <span class="admin-empty__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>
+      </span>
+      <h2>Nenhum pedido por aqui</h2>
+      <p>
+        {% if filtro == 'pagos' %}Ainda não há pedidos pagos ou em andamento. Assim que um pagamento for confirmado, ele aparece nesta lista.
+        {% elif filtro == 'pendentes' %}Nenhum pedido aguardando pagamento no momento.
+        {% elif filtro == 'cancelados' %}Nenhum pedido cancelado até agora.
+        {% else %}Ainda não há pedidos registrados. Divulgue o cardápio e boa sorte nas vendas!
+        {% endif %}
+      </p>
+      <a class="btn btn-outline" href="{{ url_for('admin', filtro='todos') }}">Ver todos os pedidos</a>
+    </div>
+    {% endif %}
+
+    <div class="admin-orders">
+      {% for o in orders %}
+      <article class="admin-order card" id="pedido-{{ o.public_id }}">
+        <header class="admin-order__head">
+          <div class="admin-order__id">
+            <h2>Pedido {{ o.public_id }}</h2>
+            <p>
+              {{ o.created_at|dtbr }} •
+              {{ 'Pix' if o.payment_method == 'pix' else 'Cartão' }} via {{ 'Mercado Pago' if o.payment_provider == 'mercadopago' else ('Stripe' if o.payment_provider == 'stripe' else '—') }}
+            </p>
+          </div>
+          <span class="badge badge--{{ status_badges.get(o.status, 'info') }} badge--lg">{{ status_labels.get(o.status, o.status) }}</span>
+        </header>
+
+        <div class="admin-order__grid">
+          <div class="admin-block">
+            <h3>Cliente</h3>
+            <p class="admin-block__strong">{{ o.customer_name }}</p>
+            <p>
+              <a href="{{ o.wa_link }}" target="_blank" rel="noopener" class="admin-link">WhatsApp: {{ o.phone|phonebr }} ↗</a>
+            </p>
+            {% if o.email %}<p class="admin-block__muted">{{ o.email }}</p>{% endif %}
+          </div>
+
+          <div class="admin-block">
+            <h3>{{ 'Retirada' if o.neighborhood == pickup_key else 'Entrega' }}</h3>
+            <p>{{ o.address }}</p>
+            <p><strong>Bairro:</strong> {{ o.neighborhood }} • <strong>Taxa:</strong> {{ 'Grátis' if o.delivery_fee == 0 else o.delivery_fee|brl }}</p>
+            {% if o.paid_at %}<p class="admin-block__muted">Pago em {{ o.paid_at|dtbr }}</p>{% endif %}
+          </div>
+
+          <div class="admin-block">
+            <h3>Itens</h3>
+            <ul class="admin-items">
+              {% for it in o["items"] %}
+              <li>
+                <span><strong>{{ it.quantity }}x</strong> {{ it.name }}</span>
+                <span>{{ it.line_total|brl }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            <div class="admin-total">
+              <span>Total do pedido</span>
+              <strong>{{ o.total|brl }}</strong>
+            </div>
+          </div>
+
+          <div class="admin-block admin-block--action">
+            <h3>Atualizar status</h3>
+
+            {% if o.status == 'PENDENTE' %}
+            <p class="admin-hint">Pagamento ainda não confirmado. O status só muda para <strong>PAGO</strong> pelo webhook do provedor. Se precisar, cancele o pedido:</p>
+            <form method="post" action="{{ url_for('admin_update_status', order_id=o.id) }}" class="admin-status-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="filtro" value="{{ filtro }}">
+              <label class="sr-only" for="status-{{ o.public_id }}">Novo status do pedido {{ o.public_id }}</label>
+              <select id="status-{{ o.public_id }}" name="status" required>
+                <option value="" disabled selected>Selecione uma ação…</option>
+                <option value="CANCELADO">Cancelar pedido</option>
+              </select>
+              <button class="btn btn-outline btn-sm" type="submit">Aplicar</button>
+            </form>
+            {% else %}
+            <form method="post" action="{{ url_for('admin_update_status', order_id=o.id) }}" class="admin-status-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="filtro" value="{{ filtro }}">
+              <label class="sr-only" for="status-{{ o.public_id }}">Novo status do pedido {{ o.public_id }}</label>
+              <select id="status-{{ o.public_id }}" name="status" required>
+                {% for st in admin_statuses %}
+                <option value="{{ st }}"{% if st == o.status %} selected{% endif %}>{{ status_labels[st] }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit">Atualizar</button>
+            </form>
+            <p class="admin-hint">Ao mudar para “Preparando”, “Saiu para entrega” ou “Entregue”, a página do cliente é atualizada automaticamente.</p>
+            {% endif %}
+
+            {% if o.payment_provider == 'mercadopago' %}
+            <p class="admin-payment-id">ID do pagamento (Mercado Pago): <code>{{ o.payment_id or '—' }}</code></p>
+            {% elif o.payment_provider == 'stripe' %}
+            <p class="admin-payment-id">ID da sessão (Stripe): <code>{{ o.payment_id or '—' }}</code></p>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <p class="admin-footnote">Mostrando até 200 pedidos por filtro, do mais recente para o mais antigo. Fuso horário: America/Sao_Paulo.</p>
+  </div>
+</main>
+{% endif %}
+{% endblock %}

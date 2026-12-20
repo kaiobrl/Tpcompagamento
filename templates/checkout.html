@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+{% block page %}checkout{% endblock %}
+{% block title %}Finalizar pedido — Tapiocaria Expresso{% endblock %}
+{% block description %}Informe seus dados de entrega e pague seu pedido com Pix ou cartão com segurança.{% endblock %}
+{% block wa_mode %}cart{% endblock %}
+
+{% block header %}
+<header class="simple-header">
+  <div class="container simple-header__inner">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Tapiocaria Expresso — início">
+      <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="44" height="44">
+      <span class="brand-text"><strong>Tapiocaria</strong><small>Expresso</small></span>
+    </a>
+    <a class="back-link" href="{{ url_for('index') }}#cardapio">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg>
+      Voltar ao cardápio
+    </a>
+    <span class="secure-pill">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+      Checkout seguro
+    </span>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<main id="conteudo" class="checkout-page">
+  <div class="container">
+
+    <div class="checkout-heading">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> Falta pouco para a sua tapioca</p>
+      <h1>Finalizar pedido</h1>
+      <p>Confirme seus dados, escolha como quer receber e pague com Pix ou cartão. A confirmação é automática.</p>
+    </div>
+
+    {% if canceled %}
+    <div class="alert alert--info checkout-alert" role="status">
+      <strong>Pagamento com cartão cancelado.</strong> Nenhuma cobrança foi feita e seu carrinho continua salvo. É só tentar de novo quando quiser.
+    </div>
+    {% endif %}
+
+    {% if not pix_available or not card_available %}
+    <div class="alert alert--warning checkout-alert" role="status">
+      <strong>Pagamentos em configuração:</strong>
+      {% if not pix_available %} Pix indisponível — defina <code>MP_ACCESS_TOKEN</code> no servidor.{% endif %}
+      {% if not card_available %} Cartão indisponível — defina <code>STRIPE_SECRET_KEY</code> no servidor.{% endif %}
+      O restante do site continua funcionando normalmente.
+    </div>
+    {% endif %}
+
+    <!-- Carrinho vazio -->
+    <div class="checkout-empty card" data-checkout-empty hidden>
+      <span class="checkout-empty__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 9Z"/><path d="M8 9 10 4M16 9l-2-5"/><path d="M9.5 13v3.5M14.5 13v3.5"/></svg>
+      </span>
+      <h2>Seu carrinho está vazio</h2>
+      <p>Escolha suas tapiocas favoritas no cardápio para continuar com o pedido.</p>
+      <a class="btn btn-primary btn-lg" href="{{ url_for('index') }}#cardapio">Ver cardápio</a>
+    </div>
+
+    <div class="checkout-grid" data-checkout-grid>
+      <!-- ===================== FORMULÁRIO ===================== -->
+      <form class="checkout-form card" id="checkoutForm" novalidate autocomplete="on">
+        <section class="form-section" aria-labelledby="sec-dados">
+          <div class="form-section__head">
+            <span class="form-section__num" aria-hidden="true">1</span>
+            <div>
+              <h2 id="sec-dados">Seus dados</h2>
+              <p>Para identificar o pedido e falar com você se precisar.</p>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="name">Nome completo</label>
+              <input id="name" name="name" type="text" autocomplete="name" placeholder="Ex.: Maria Oliveira" required minlength="2" maxlength="100">
+              <p class="field-error" data-error-for="name" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="phone">WhatsApp</label>
+              <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(11) 91234-5678" required maxlength="16">
+              <p class="field-error" data-error-for="phone" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail <span class="optional">(opcional)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com" maxlength="160">
+            <p class="field-hint">Usado para o recibo do cartão e para identificar seu Pix no Mercado Pago.</p>
+            <p class="field-error" data-error-for="email" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-entrega">
+          <div class="form-section__head">
+            <span class="form-section__num" aria-hidden="true">2</span>
+            <div>
+              <h2 id="sec-entrega">Entrega</h2>
+              <p>Escolha o bairro para calcular a taxa. A entrega leva de 30 a 45 minutos.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="neighborhood">Bairro</label>
+            <div class="select-wrap">
+              <select id="neighborhood" name="neighborhood" required>
+                <option value="" disabled selected>Selecione o bairro ou retirada</option>
+                {% for n in neighborhoods %}
+                <option value="{{ n.name }}" data-fee="{{ n.fee }}">{{ n.name }}{% if n.fee == 0 %} — Grátis{% else %} — {{ n.fee|brl }}{% endif %}</option>
+                {% endfor %}
+              </select>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <p class="field-error" data-error-for="neighborhood" aria-live="polite"></p>
+          </div>
+
+          <div class="field" data-address-block>
+            <label for="address">Endereço de entrega</label>
+            <textarea id="address" name="address" rows="2" maxlength="250" placeholder="Ex.: Rua das Acácias, 45, apto 12 — perto da padaria"></textarea>
+            <p class="field-hint">Rua, número, complemento e um ponto de referência ajudam o entregador a chegar mais rápido.</p>
+            <p class="field-error" data-error-for="address" aria-live="polite"></p>
+          </div>
+
+          <div class="pickup-box" data-pickup-box hidden>
+            <span class="pickup-box__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.6 4h12.8L20 9.5"/><path d="M4 9.5a2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0 2.6 2.6 0 0 0 5.2 0"/><path d="M5.5 12v7.5h13V12"/><path d="M10 19.5v-4h4v4"/></svg>
+            </span>
+            <div>
+              <strong>Retirada no balcão — grátis</strong>
+              <p>{{ store.address }}</p>
+              <p>Seu pedido fica pronto em cerca de 20 a 30 minutos após a confirmação do pagamento.</p>
+            </div>
+          </div>
+
+          <p class="eta-hint" data-eta-hint hidden></p>
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-pagamento">
+          <div class="form-section__head">
+            <span class="form-section__num" aria-hidden="true">3</span>
+            <div>
+              <h2 id="sec-pagamento">Pagamento</h2>
+              <p>O pedido é salvo como “aguardando pagamento” e liberado assim que o provedor confirmar.</p>
+            </div>
+          </div>
+
+          <div class="payment-options" role="group" aria-label="Formas de pagamento">
+            <div class="pay-tile {{ 'is-unavailable' if not pix_available }}">
+              <span class="pay-tile__logo pay-tile__logo--pix" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M16 3.5c.9 0 1.8.35 2.5 1.05l8.95 8.95a3.55 3.55 0 0 1 0 5L18.5 27.45a3.55 3.55 0 0 1-5 0L4.55 18.5a3.55 3.55 0 0 1 0-5L13.5 4.55A3.54 3.54 0 0 1 16 3.5Z"/><path d="m11.2 16 4.8-4.8 4.8 4.8-4.8 4.8-4.8-4.8Z" fill="currentColor" stroke="none"/></svg>
+              </span>
+              <div class="pay-tile__text">
+                <div class="pay-tile__head">
+                  <strong>Pix</strong>
+                  {% if pix_available %}
+                  <span class="pay-tag">Recomendado</span>
+                  {% else %}
+                  <span class="pay-tag pay-tag--off">Indisponível</span>
+                  {% endif %}
+                </div>
+                <p>QR Code e código copia e cola. Aprovação automática em segundos.</p>
+              </div>
+            </div>
+
+            <div class="pay-tile {{ 'is-unavailable' if not card_available }}">
+              <span class="pay-tile__logo pay-tile__logo--card" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>
+              </span>
+              <div class="pay-tile__text">
+                <div class="pay-tile__head">
+                  <strong>Cartão de crédito</strong>
+                  {% if not card_available %}
+                  <span class="pay-tag pay-tag--off">Indisponível</span>
+                  {% endif %}
+                </div>
+                <p>Página segura da Stripe. Visa, Mastercard, Elo e Amex.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="field-error" data-error-for="payment" aria-live="polite"></p>
+
+          <div class="pay-buttons">
+            <button class="btn btn-primary btn-lg btn-pay" type="button" data-pay="pix"
+                    {% if not pix_available %}disabled aria-disabled="true"{% endif %}>
+              <span class="btn-pay__icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M16 3.5c.9 0 1.8.35 2.5 1.05l8.95 8.95a3.55 3.55 0 0 1 0 5L18.5 27.45a3.55 3.55 0 0 1-5 0L4.55 18.5a3.55 3.55 0 0 1 0-5L13.5 4.55A3.54 3.54 0 0 1 16 3.5Z"/></svg>
+              </span>
+              <span class="btn-pay__text">
+                <span>Pagar com Pix</span>
+                <small>Total <span data-pay-total>—</span></small>
+              </span>
+            </button>
+
+            <button class="btn btn-dark btn-lg btn-pay" type="button" data-pay="card"
+                    {% if not card_available %}disabled aria-disabled="true"{% endif %}>
+              <span class="btn-pay__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg>
+              </span>
+              <span class="btn-pay__text">
+                <span>Pagar com Cartão</span>
+                <small>Total <span data-pay-total>—</span> na Stripe</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="form-error" data-form-error role="alert" hidden></div>
+
+          <p class="secure-note">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+            Pagamento processado pelo Mercado Pago (Pix) e pela Stripe (cartão). Nenhum dado do seu cartão passa por este site.
+          </p>
+        </section>
+      </form>
+
+      <!-- ===================== RESUMO ===================== -->
+      <aside class="checkout-summary card" aria-label="Resumo do pedido">
+        <div class="summary-head">
+          <h2>Resumo do pedido</h2>
+          <a class="edit-cart-link" href="{{ url_for('index') }}#cardapio">Editar carrinho</a>
+        </div>
+
+        <ul class="summary-items" data-summary-items></ul>
+
+        <div class="summary-totals">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <strong data-summary-subtotal>R$ 0,00</strong>
+          </div>
+          <div class="summary-line">
+            <span>Taxa de entrega</span>
+            <strong data-summary-fee>a calcular</strong>
+          </div>
+          <div class="summary-line summary-line--total">
+            <span>Total</span>
+            <strong data-summary-total>R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="summary-note">
+          <span class="summary-note__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><path d="M12 14.4v2.2"/></svg>
+          </span>
+          <p>Seus dados são usados só para preparar e entregar este pedido. O pagamento é confirmado automaticamente pelo Mercado Pago ou pela Stripe.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== MODAL DO PIX ===================== -->
+<div class="modal-overlay" id="pixModal" data-pix-modal hidden>
+  <div class="pix-modal" role="dialog" aria-modal="true" aria-labelledby="pixTitle" tabindex="-1">
+    <button class="icon-btn pix-modal__close" type="button" data-pix-close aria-label="Fechar pagamento Pix">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+
+    <div class="pix-modal__content" data-pix-content>
+      <header class="pix-modal__head">
+        <p class="eyebrow">Pagamento via Pix</p>
+        <h2 id="pixTitle">Escaneie o QR Code para pagar</h2>
+        <p class="pix-order">Pedido <strong data-pix-order>#</strong> • Total <strong data-pix-amount>R$ 0,00</strong></p>
+      </header>
+
+      <div class="pix-body">
+        <div class="pix-qr-wrap">
+          <div class="pix-qr-frame">
+            <img id="pixQr" data-pix-qr src="" alt="QR Code Pix para pagamento" width="260" height="260">
+          </div>
+          <div class="pix-timer" data-pix-timer>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+            Expira em <strong data-pix-time>15:00</strong>
+          </div>
+        </div>
+
+        <div class="pix-info">
+          <ol class="pix-steps">
+            <li><span>1</span><p>Abra o app do seu banco e escolha <strong>Pagar com Pix</strong>.</p></li>
+            <li><span>2</span><p>Escaneie o QR Code ou cole o código copia e cola.</p></li>
+            <li><span>3</span><p>Confirme o valor. O pedido é aprovado automaticamente aqui.</p></li>
+          </ol>
+
+          <label class="pix-copy-label" for="pixCode">Pix copia e cola</label>
+          <div class="pix-copy">
+            <textarea id="pixCode" data-pix-code readonly rows="2" spellcheck="false" aria-label="Código Pix copia e cola"></textarea>
+            <button class="btn btn-primary" type="button" data-pix-copy>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
+              <span data-pix-copy-label>Copiar código</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pix-status" data-pix-status role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span data-pix-status-text>Aguardando a confirmação do pagamento…</span>
+      </div>
+
+      <div class="pix-expired" data-pix-expired hidden>
+        <strong>O tempo para pagar este Pix expirou.</strong>
+        <p>Se você já fez o pagamento, aguarde a confirmação. Caso contrário, gere um novo QR Code abaixo.</p>
+        <button class="btn btn-primary" type="button" data-pix-renew>Gerar novo Pix</button>
+      </div>
+
+      <div class="pix-actions">
+        <button class="btn btn-outline" type="button" data-pix-check>Já fiz o pagamento</button>
+        <button class="btn btn-ghost" type="button" data-pix-close>Cancelar</button>
+      </div>
+      <p class="pix-footnote">Não feche esta janela até concluir. O carrinho continua salvo se você cancelar.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
