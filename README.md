@@ -317,3 +317,4 @@ As fotos do cardápio vêm do Wikimedia Commons e do Unsplash; os créditos comp
 | Stripe retorna 400 no webhook | `STRIPE_WEBHOOK_SECRET` incorreto ou endpoint apontando para outro segredo. |
 | Pedidos somem no Render | Falta Persistent Disk + `DATABASE_PATH=/var/data/tapiocaria.db`. |
 | Login do admin não funciona | `ADMIN_PASSWORD` não definida (ou diferente após o deploy). |
+# Tpcompagamento
